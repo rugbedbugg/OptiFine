@@ -7,7 +7,7 @@ How the compiler is built, as implemented. For results and their method see
 ```
 ONNX classifier ---(ingest.c)----\
                                   >--> workload HIR --> ir_verify --> hir_to_mir --> MIR --> mir_verify --> AVR backend --> EmitUnit --> .s
-fixed DSP pipeline --(dsp_build.c)/    (IrGraph)                     |  kernels from                    (avr_mir.c)     (emit.c)
+fixed DSP pipeline --(dsp_build.c)/    (IrGraph)                     |  kernels from                    (avr_mir_*.c)   (emit.c)
                                                                      |  lower*.c enter as
                                                                      |  MIR_TARGET regions
                                program wrappers: program.c (one-shot programs), periodic.c (timer-driven periodic programs)
@@ -37,12 +37,12 @@ The command-line driver (`src/main.c`) links `optifine_core`.
 
 ## 1. Frontends
 
-- **ML ingestion** (`src/pb_reader.c`, `src/ingest.c`): a hand-written
+- **ML ingestion** (`src/workload/pb_reader.c`, `src/workload/ingest.c`): a hand-written
   protobuf reader for exactly the ONNX subset the demo classifier uses --
   Input, Const, MatMul, Add, Relu, Requantize, Output. Anything else is
   rejected; general ONNX coverage is a non-goal. The model is produced by
   `export/export_model.py`, which writes the quantized graph directly.
-- **DSP builder** (`src/dsp_build.c`): there is no standard graph format for a
+- **DSP builder** (`src/workload/dsp_build.c`): there is no standard graph format for a
   fixed audio pipeline, so the graph is constructed directly: Input, Const
   (Hamming coefficients, computed on the host at compile time), Window,
   BitReverse, six FftButterfly stages, Magnitude, PeakExtract, Output.
@@ -54,7 +54,7 @@ program.
 
 ## 2. Workload HIR
 
-`IrGraph` (`include/optifine/ir.h`, `src/ir.c`) is the **workload HIR**: a
+`IrGraph` (`include/optifine/workload/ir.h`, `src/workload/ir.c`) is the **workload HIR**: a
 typed graph of workload operators. Each op has a kind, an element type
 (INT8, INT32, FIXED_Q15, COMPLEX_Q15), a shape and its input op ids, and the
 ops run once each, in op-id order. It has no control flow, no scalar values
@@ -64,7 +64,7 @@ must not be forced into it (see "Planned adapter boundary").
 
 ## 3. Verification boundaries
 
-- **`ir_verify`** (`include/optifine/ir_verify.h`) checks every contract the
+- **`ir_verify`** (`include/optifine/workload/ir_verify.h`) checks every contract the
   lowering relies on, after the frontend and before anything else: valid
   kinds and types, arity, inputs naming earlier ops, non-null shapes with
   nonzero dimensions, overflow-checked element and byte sizes, a Const
@@ -73,7 +73,7 @@ must not be forced into it (see "Planned adapter boundary").
   contract (for example MatMul `INT8[K] x INT8[N,K] -> INT32[N]`, PeakExtract
   `FIXED_Q15[n] -> FIXED_Q15[k]`, `1 <= k <= n <= 255`). The driver calls it on
   both frontends' graphs. `test_ir_verify` rejects 35 malformed variants.
-- **`mir_verify`** (`include/optifine/mir.h`) checks a MIR module: block and
+- **`mir_verify`** (`include/optifine/backend/mir.h`) checks a MIR module: block and
   branch targets, exactly one terminator per block, value ids and types per
   opcode, immediates that fit, memory-object ids, in-bounds object accesses,
   no stores to constants, stack objects used only by their owner, and that
@@ -106,16 +106,16 @@ RJMP's reach, a register-pair alignment.
 
 ## 4. Analyses and candidates
 
-- **SRAM layout** (`codegen/sram_layout.c`): one contiguous slot per op
+- **SRAM layout** (`workload/sram_layout.c`): one contiguous slot per op
   tensor from `0x0200` upwards, then a 181-byte DSP scratch arena (reserved in
   every layout, though only DSP ops use it), then, in periodic programs, the
   four scheduler bytes. This is the backend's address-assignment strategy for
   workload tensors.
-- **Reuse analysis** (`codegen/reuse_analysis.c`): marks an op output that a
+- **Reuse analysis** (`workload/reuse_analysis.c`): marks an op output that a
   single consumer reads repeatedly -- in these graphs exactly a MatMul's
   activation input, read once per output channel. It is not a register
   allocator. Its one reader is the cached-input MatMul candidate.
-- **Candidates** (`codegen/candidates.c`, `select.c`): with `--optimized`,
+- **Candidates** (`workload/candidates.c`, `select.c`): with `--optimized`,
   MatMul gets a second, equivalent candidate that loads its activation into a
   fixed pool of 21 registers once instead of reloading it for every output
   channel; `select_min_energy` keeps the cheaper. Every other op, ML or DSP,
@@ -123,7 +123,7 @@ RJMP's reach, a register-pair alignment.
 
 ## 5. Lowering
 
-`codegen/hir_to_mir.c` translates the verified HIR into a MIR module:
+`workload/hir_to_mir.c` translates the verified HIR into a MIR module:
 
 - every op's output tensor becomes a `MIR_MEM_TENSOR` object, the scratch
   arena a `MIR_MEM_SCRATCH` object, and the FFT twiddle table a
@@ -147,7 +147,8 @@ RJMP's reach, a register-pair alignment.
   `lower_internal.h` is their private interface; `lower.h` is the public one.
 
 Register use inside a kernel follows the fixed contracts in
-`codegen/registers.h`: r0/r1 multiply result, r2 a permanent zero, r3-r8
+`workload/registers.h` (with the core backend constants `REG_ZERO` and
+`REG_SCRATCH0`/`1` in `backend/avr_instr.h`): r0/r1 multiply result, r2 a permanent zero, r3-r8
 Requantize's 48-bit product, r16/r17 MAC operands, r18-r21 the 32-bit
 accumulator, r22-r25 scratch, and the DSP layout of r3-r31 documented there.
 No value stays in a register across an op boundary.
@@ -160,7 +161,7 @@ Requantize output would leave int8; it never saturates at run time.
 
 ## 6. MIR
 
-`include/optifine/mir.h` is the generic, target-independent representation:
+`include/optifine/backend/mir.h` is the generic, target-independent representation:
 
 - a **module** of memory objects and functions;
 - a **function** of typed virtual registers (I8, I16, I32, PTR), parameters,
@@ -180,14 +181,15 @@ absent: there is no MatMul or FFT opcode.
 
 ## 7. AVR machine representation and backend
 
-`AvrInstr` and `Candidate` (`codegen/avr_instr.h`, a priced machine
-sequence) and `InstrBuf` (`codegen/instr_buf.h`) are the AVR machine
+`AvrInstr` and `Candidate` (`backend/avr_instr.h`, a priced machine
+sequence) and `InstrBuf` (`backend/instr_buf.h`) are the AVR machine
 representation: opcodes with symbolic operands, labels, program-memory data
 words, and counted-loop regions (`LoopRegion`) that exist for exact pricing.
 There is no other AVR layer. The workload candidate machinery
-(`candidates.h`) uses these types; it does not own them.
+(`workload/candidates.h`) uses these types; it does not own them.
 
-The MIR backend (`codegen/avr_mir.c`) takes any verified module:
+The MIR backend (`backend/avr_mir_layout.c`, `backend/avr_mir_select.c`,
+`backend/avr_mir_branch.c`, `backend/avr_mir_program.c`) takes any verified module:
 
 - **layout** assigns SRAM addresses to objects and value slots, or keeps
   addresses a caller fixed -- the workload path fixes tensors at their
@@ -258,7 +260,7 @@ is undefined in C, so a wrapped result is no claim about C).
 Cycles and energy are accumulated separately (`instrbuf_price`):
 
 - **cycles** come from the AVR timing table `kAvrCycles`
-  (`codegen/cost_category.c`, AVR Instruction Set Manual), a property of the
+  (`backend/cost_category.c`, AVR Instruction Set Manual), a property of the
   target;
 - **energy** comes from `cost_table.toml` categories (`SOURCES.md` cites each
   entry), plus the active-mode per-cycle energy for the opcodes the table
@@ -317,7 +319,7 @@ program-memory data is placed after the code where control cannot reach it.
 
 ## 10. Periodic runtime wrapper
 
-`src/codegen/periodic.c` wraps a compute body in a timer-driven periodic
+`src/workload/periodic.c` wraps a compute body in a timer-driven periodic
 program (`--periodic-count N --wait-policy active|powersave
 --timer-prescaler 8|32|128|1024`):
 
@@ -345,7 +347,8 @@ For `--dsp`, the wrapper copies the output tensor at its real size (16 bytes,
 
 ## 11. Simulation and evidence tooling
 
-`sim/run_*.py` drive the compiler, `avr-gcc` and Avrora and capture raw
+`sim/run_*.py` (sharing runner and periodic helpers in `sim/harness.py` and
+`sim/periodic_common.py`) drive the compiler, `avr-gcc` and Avrora and capture raw
 output into `sim/fixtures/`, each directory with a manifest of source commit,
 commands, tool versions and SHA-256 hashes. `sim/tests` re-derive every
 reported figure from those raw files without running any tool. CI builds the

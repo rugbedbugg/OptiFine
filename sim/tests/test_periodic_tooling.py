@@ -18,19 +18,21 @@ from unittest.mock import patch
 SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
 
+import harness  # noqa: E402
+import periodic_common  # noqa: E402
 import run_periodic_ml as runner  # noqa: E402
 import run_active_ml  # noqa: E402
 
 
 class PeriodicSweepTooling(unittest.TestCase):
     def test_compiler_discovery_includes_visual_studio_debug_output(self):
-        expected = runner.ROOT / "build" / "Debug" / "optifine.exe"
+        expected = harness.ROOT / "build" / "Debug" / "optifine.exe"
 
-        self.assertIn(expected, runner.compiler_candidates())
+        self.assertIn(expected, harness.compiler_candidates())
     def test_dry_run_prints_each_matrix_command_once_without_subprocesses(self):
         output = io.StringIO()
 
-        with patch.object(runner.subprocess, "run") as run_mock:
+        with patch.object(harness.subprocess, "run") as run_mock:
             with redirect_stdout(output):
                 exit_code = runner.main(["--dry-run"])
 
@@ -42,7 +44,7 @@ class PeriodicSweepTooling(unittest.TestCase):
     def test_supplemental_dry_run_prints_16_count_5_commands_without_subprocesses(self):
         output = io.StringIO()
 
-        with patch.object(runner.subprocess, "run") as run_mock:
+        with patch.object(harness.subprocess, "run") as run_mock:
             with redirect_stdout(output):
                 exit_code = runner.main(["--dry-run-supplemental"])
 
@@ -57,12 +59,12 @@ class PeriodicSweepTooling(unittest.TestCase):
         active = "; BODY BEGIN\n    nop\n; BODY END\n"
         powersave = "; BODY BEGIN\n    break\n; BODY END\n"
 
-        with self.assertRaisesRegex(runner.BodyMismatchError, "body hashes differ"):
-            runner.require_matched_body_hashes(active, powersave)
+        with self.assertRaisesRegex(periodic_common.BodyMismatchError, "body hashes differ"):
+            periodic_common.require_matched_body_hashes(active, powersave)
     def test_manifest_serialization_omits_internal_energy_report_objects(self):
         with tempfile.TemporaryDirectory() as directory:
             manifest_path = Path(directory) / "manifest.json"
-            runner.write_json(
+            harness.write_json(
                 manifest_path,
                 {"runs": [{"status": "reported", "_report": runner.EnergyReport(total_cycles=9)}]},
             )
@@ -83,8 +85,8 @@ class PeriodicSweepTooling(unittest.TestCase):
 """
         compiler_stderr = "periodic per-inference predicted compute cost: 5344 cycles, 15163.600 nJ\n"
 
-        metadata, evidence = runner.compiler_metadata(
-            runner.RunSpec(8, "optimized", "active"),
+        metadata, evidence = periodic_common.compiler_metadata(
+            periodic_common.RunSpec(8, "optimized", "active"),
             assembly,
             runner.EXPECTED_OUTPUT,
             compiler_stderr,
@@ -96,7 +98,7 @@ class PeriodicSweepTooling(unittest.TestCase):
     def test_extracts_ansi_colored_avrora_banner_for_manifest_provenance(self):
         banner = "\x1b[1;34mAvrora \x1b[1;00m[\x1b[1;34mBeta 1.7.115\x1b[1;00m] - test\n"
 
-        self.assertEqual("Avrora [Beta 1.7.115] - test", runner.avrora_version(banner))
+        self.assertEqual("Avrora [Beta 1.7.115] - test", harness.avrora_version(banner))
     def test_rejects_full_assembly_drift_outside_body_after_count_normalization(self):
         count_four = """\
 startup:
@@ -110,8 +112,8 @@ startup:
             "cpi r16, 4", "cpi r16, 5"
         )
 
-        with self.assertRaisesRegex(runner.ProvenanceError, "normalized full assembly"):
-            runner.require_count_normalized_assembly_identity(
+        with self.assertRaisesRegex(harness.ProvenanceError, "normalized full assembly"):
+            periodic_common.require_count_normalized_assembly_identity(
                 count_four, 4, count_five_with_startup_drift, 5
             )
     def test_static_deadline_classification_does_not_replace_terminal_metadata(self):
@@ -126,8 +128,8 @@ startup:
 """
         stderr = "periodic per-inference predicted compute cost: 5344 cycles, 15163.600 nJ\n"
 
-        metadata, _ = runner.compiler_metadata(
-            runner.RunSpec(8, "optimized", "active"),
+        metadata, _ = periodic_common.compiler_metadata(
+            periodic_common.RunSpec(8, "optimized", "active"),
             assembly,
             runner.EXPECTED_OUTPUT,
             stderr,
@@ -135,8 +137,8 @@ startup:
 
         self.assertEqual(4, metadata["completed_count"])
         self.assertFalse(metadata["overrun"])
-        self.assertTrue(runner.static_deadline_evidence(
-            runner.RunSpec(8, "optimized", "active"), stderr
+        self.assertTrue(periodic_common.static_deadline_evidence(
+            periodic_common.RunSpec(8, "optimized", "active"), stderr
         )["rejected"])
     def test_command_identity_survives_the_recording_machines_path_style(self):
         """The same command recorded on Windows and rebuilt on Linux must agree.
@@ -159,18 +161,18 @@ startup:
             "--out", "sim/fixtures/periodic_ml/p32_naive_active.S",
             "--timer-prescaler", "32",
         ]
-        self.assertEqual(runner.command_identity(windows),
-                         runner.command_identity(posix))
+        self.assertEqual(harness.command_identity(windows),
+                         harness.command_identity(posix))
     def test_command_identity_still_rejects_a_changed_flag_value(self):
         base = ["/o/optifine", "/o/m.onnx", "--timer-prescaler", "32"]
         other = ["/o/optifine", "/o/m.onnx", "--timer-prescaler", "128"]
-        self.assertNotEqual(runner.command_identity(base),
-                            runner.command_identity(other))
+        self.assertNotEqual(harness.command_identity(base),
+                            harness.command_identity(other))
     def test_command_identity_still_rejects_a_different_input_file(self):
         base = ["/o/optifine", "/o/models/m.onnx", "--timer-prescaler", "32"]
         other = ["/o/optifine", "/o/models/other.onnx", "--timer-prescaler", "32"]
-        self.assertNotEqual(runner.command_identity(base),
-                            runner.command_identity(other))
+        self.assertNotEqual(harness.command_identity(base),
+                            harness.command_identity(other))
     def test_reproduce_retained_on_a_fresh_directory_points_at_run_new(self):
         with tempfile.TemporaryDirectory() as directory:
             errors = io.StringIO()

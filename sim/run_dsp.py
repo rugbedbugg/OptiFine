@@ -33,17 +33,15 @@ Avrora's simulator here).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 import report_results
+from harness import ROOT, first_line, git_state, rel, run, sha256_file, utc_now
 
-ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "sim" / "fixtures" / "dsp"
 SCHEMA = "dsp-baseline-v1"
 
@@ -53,31 +51,6 @@ INPUTS = {
 }
 RAW = ("dsp.s", "dsp.compile.txt", "dsp.avrora.txt", "dsp.size.txt", "dsp.ops.txt")
 GENERATED = ("results.md", "results.csv")
-
-
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def rel(path: Path) -> str:
-    """Repo-relative for paths in the repository, else the absolute path."""
-    try:
-        return path.resolve().relative_to(ROOT).as_posix()
-    except ValueError:
-        return str(path.resolve())
-
-
-def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, **kw)
-
-
-def first_line(cmd: list[str]) -> str:
-    try:
-        r = subprocess.run(cmd, text=True, capture_output=True)
-        out = (r.stdout or r.stderr).strip().splitlines()
-        return out[0] if out else ""
-    except OSError as error:
-        return f"unavailable: {error}"
 
 
 def write_generated(out_dir: Path) -> None:
@@ -131,12 +104,10 @@ def mode_capture(args: argparse.Namespace) -> int:
 
     java = Path(os.environ["JAVA_HOME"]) / "bin" / "java" if os.environ.get("JAVA_HOME") else Path("java")
     avrora = ROOT / "tools" / "avrora.jar"
-    head = run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    dirty = bool(run(["git", "status", "--porcelain", "--", "compiler", "models", "cost_table.toml"]).stdout.strip())
     manifest = {
         "schema": SCHEMA,
-        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        "git": {"commit": head, "source_dirty": dirty},
+        "generated_at": utc_now(),
+        "git": git_state(),
         "commands": {
             "compile": ["compiler/build/optifine"] + compile_cmd[1:],
             "simulate": sim_cmd,

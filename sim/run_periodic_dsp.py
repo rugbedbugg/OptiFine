@@ -61,37 +61,39 @@ from compare_periodic import (
     _power_save_cycles,
     compare_steady_state_reports,
 )
+from harness import (
+    ROOT,
+    TIMEOUT_SECONDS,
+    ProvenanceError,
+    execute,
+    git_state,
+    path_for_manifest,
+    relative,
+    resolve_tools,
+    sha256_file,
+    sha256_text,
+    strict_json_equal,
+    tool_versions_for,
+    utc_now,
+    write_json,
+)
 from parse_report import parse_avrora_energy_output
-from run_periodic_ml import (
+from periodic_common import (
     DIVISORS,
     POLICIES,
     PRIMARY_COUNT,
     SUPPLEMENTAL_COUNT,
-    TIMEOUT_SECONDS,
-    ProvenanceError,
     RunSpec,
-    _tool_versions_for,
-    git_state,
     body_sha256,
     compiler_metadata,
-    execute,
-    path_for_manifest,
     render_primary_tables,
     render_two_by_two_tables,
     report_dict,
     require_count_normalized_assembly_identity,
-    relative,
-    resolve_tools,
     run_avrora,
-    sha256_file,
-    sha256_text,
     static_deadline_evidence,
-    strict_json_equal,
-    utc_now,
-    write_json,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "sim" / "fixtures" / "periodic_dsp"
 SCHEMA = "periodic-dsp-steady-state-v1"
 #: The DSP ops have one lowering each (no --optimized); the comparison's
@@ -311,7 +313,7 @@ def mode_run_new(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     os.chdir(ROOT)
     tools = resolve_tools(args)
-    tool_versions = _tool_versions_for(tools)
+    tool_versions = tool_versions_for(tools)
     inputs = {k: {"path": v, "sha256": sha256_file(ROOT / v)} for k, v in INPUTS.items()}
     hashes = {k: r["sha256"] for k, r in inputs.items()}
     output = golden_output()

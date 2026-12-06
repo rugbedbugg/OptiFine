@@ -36,10 +36,8 @@ import sys
 from pathlib import Path
 
 import report_results
-from run_dsp import first_line, rel, run, sha256_file
-from run_periodic_ml import git_state, tool_arg, utc_now
+from harness import ROOT, first_line, git_state, rel, run, sha256_file, tool_arg, utc_now
 
-ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "sim" / "fixtures" / "active_ml"
 SCHEMA = "active-ml-baseline-v1"
 

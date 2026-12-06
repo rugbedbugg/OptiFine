@@ -21,6 +21,7 @@ tools/jdk8*/
 .idea/
 *.swp
 .DS_Store
+/.direnv/
 
 # JVM crash logs (Avrora)
 hs_err_pid*.log

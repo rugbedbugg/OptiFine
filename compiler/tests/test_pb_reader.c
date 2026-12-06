@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "optifine/pb_reader.h"
+#include "optifine/workload/pb_reader.h"
 
 static void test_varint_and_len(void) {
     uint8_t buf[] = {

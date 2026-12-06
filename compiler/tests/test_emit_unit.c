@@ -12,10 +12,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/avr_mir.h"
-#include "optifine/codegen/instr_buf.h"
-#include "optifine/emit.h"
-#include "optifine/mir.h"
+#include "optifine/backend/avr_mir.h"
+#include "optifine/backend/instr_buf.h"
+#include "optifine/backend/emit.h"
+#include "optifine/backend/mir.h"
 
 static CostModel g_cm;
 

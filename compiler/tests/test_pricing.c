@@ -12,13 +12,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/cost_category.h"
-#include "optifine/codegen/lower.h"
-#include "optifine/codegen/reuse_analysis.h"
-#include "optifine/codegen/sram_layout.h"
-#include "optifine/cost_model.h"
-#include "optifine/dsp_build.h"
-#include "optifine/ingest.h"
+#include "optifine/backend/cost_category.h"
+#include "optifine/workload/lower.h"
+#include "optifine/workload/reuse_analysis.h"
+#include "optifine/workload/sram_layout.h"
+#include "optifine/backend/cost_model.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ingest.h"
 
 #define CURRENT_NJ_PER_CYCLE 2.8375
 

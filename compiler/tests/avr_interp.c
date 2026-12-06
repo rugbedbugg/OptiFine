@@ -1,6 +1,6 @@
 #include "avr_interp.h"
 
-#include "optifine/codegen/instr_buf.h"
+#include "optifine/backend/instr_buf.h"
 
 #include <stdio.h>
 #include <stdlib.h>

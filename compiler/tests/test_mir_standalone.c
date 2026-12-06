@@ -22,7 +22,7 @@
 #include "avr_interp.h"
 #include "mir_interp.h"
 #include "mir_programs.h"
-#include "optifine/codegen/avr_mir.h"
+#include "optifine/backend/avr_mir.h"
 
 static CostModel g_cm;
 

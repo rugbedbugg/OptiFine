@@ -11,9 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/dsp32.h"
-#include "optifine/codegen/registers.h"
-#include "optifine/cost_model.h"
+#include "optifine/workload/dsp32.h"
+#include "optifine/workload/registers.h"
+#include "optifine/backend/cost_model.h"
 
 #include "avr_interp.h"
 

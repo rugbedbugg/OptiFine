@@ -11,11 +11,11 @@
 #include <string.h>
 
 #include "mir_interp.h"
-#include "optifine/codegen/hir_to_mir.h"
-#include "optifine/codegen/lower.h"
-#include "optifine/dsp_build.h"
-#include "optifine/ingest.h"
-#include "optifine/ir_verify.h"
+#include "optifine/workload/hir_to_mir.h"
+#include "optifine/workload/lower.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ingest.h"
+#include "optifine/workload/ir_verify.h"
 
 static CostModel g_cm;
 

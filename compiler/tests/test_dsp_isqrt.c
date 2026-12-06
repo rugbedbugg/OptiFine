@@ -16,11 +16,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/dsp32.h"
-#include "optifine/codegen/instr_buf.h"
-#include "optifine/codegen/registers.h"
-#include "optifine/cost_model.h"
-#include "optifine/emit.h"
+#include "optifine/workload/dsp32.h"
+#include "optifine/backend/instr_buf.h"
+#include "optifine/workload/registers.h"
+#include "optifine/backend/cost_model.h"
+#include "optifine/backend/emit.h"
 
 #include "avr_interp.h"
 

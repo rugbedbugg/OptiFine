@@ -5,16 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/lower.h"
-#include "optifine/codegen/periodic.h"
-#include "optifine/codegen/program.h"
-#include "optifine/codegen/reuse_analysis.h"
-#include "optifine/codegen/sram_layout.h"
-#include "optifine/cost_model.h"
-#include "optifine/dsp_build.h"
-#include "optifine/ingest.h"
-#include "optifine/ir.h"
-#include "optifine/ir_verify.h"
+#include "optifine/workload/lower.h"
+#include "optifine/workload/periodic.h"
+#include "optifine/workload/program.h"
+#include "optifine/workload/reuse_analysis.h"
+#include "optifine/workload/sram_layout.h"
+#include "optifine/backend/cost_model.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ingest.h"
+#include "optifine/workload/ir.h"
+#include "optifine/workload/ir_verify.h"
 
 static void usage(const char *argv0) {
     fprintf(stderr,

@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/periodic.h"
+#include "optifine/workload/periodic.h"
 
 /* Windows' CRT assert() opens a modal abort dialog when a RED test fails.
  * Keep every check in this focused binary console-only and deterministic. */

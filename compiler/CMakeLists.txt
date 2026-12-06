@@ -40,16 +40,18 @@ endif()
 # graph (ir.h) or its lowering, and a frontend that builds MIR links this
 # alone (tests/test_backend_link checks that it stays so).
 add_library(optifine_backend STATIC
-    src/cost_model.c
-    src/emit.c
-    src/invariant.c
-    src/mir/mir.c
-    src/mir/mir_verify.c
-    src/codegen/avr_instr.c
-    src/codegen/avr_mir.c
-    src/codegen/avr_mir_program.c
-    src/codegen/cost_category.c
-    src/codegen/instr_buf.c
+    src/backend/avr_instr.c
+    src/backend/avr_mir_branch.c
+    src/backend/avr_mir_layout.c
+    src/backend/avr_mir_program.c
+    src/backend/avr_mir_select.c
+    src/backend/cost_category.c
+    src/backend/cost_model.c
+    src/backend/emit.c
+    src/backend/instr_buf.c
+    src/backend/invariant.c
+    src/backend/mir.c
+    src/backend/mir_verify.c
 )
 target_link_libraries(optifine_backend PUBLIC optifine_build_settings)
 
@@ -60,27 +62,27 @@ target_link_libraries(optifine_backend PUBLIC optifine_build_settings)
 # library function (test_periodic) links only the archive members it actually
 # needs.
 add_library(optifine_core STATIC
-    src/ir.c
-    src/ir_verify.c
-    src/pb_reader.c
-    src/ingest.c
-    src/dsp_build.c
-    src/codegen/candidates.c
-    src/codegen/dsp32.c
-    src/codegen/hir_to_mir.c
-    src/codegen/lower.c
-    src/codegen/lower_dsp.c
-    src/codegen/lower_fft.c
-    src/codegen/lower_magnitude.c
-    src/codegen/lower_ml.c
-    src/codegen/lower_peak.c
-    src/codegen/lower_requantize.c
-    src/codegen/periodic.c
-    src/codegen/program.c
-    src/codegen/reuse_analysis.c
-    src/codegen/registers.c
-    src/codegen/select.c
-    src/codegen/sram_layout.c
+    src/workload/candidates.c
+    src/workload/dsp32.c
+    src/workload/dsp_build.c
+    src/workload/hir_to_mir.c
+    src/workload/ingest.c
+    src/workload/ir.c
+    src/workload/ir_verify.c
+    src/workload/lower.c
+    src/workload/lower_dsp.c
+    src/workload/lower_fft.c
+    src/workload/lower_magnitude.c
+    src/workload/lower_ml.c
+    src/workload/lower_peak.c
+    src/workload/lower_requantize.c
+    src/workload/pb_reader.c
+    src/workload/periodic.c
+    src/workload/program.c
+    src/workload/registers.c
+    src/workload/reuse_analysis.c
+    src/workload/select.c
+    src/workload/sram_layout.c
 )
 target_link_libraries(optifine_core PUBLIC optifine_backend)
 if(UNIX)

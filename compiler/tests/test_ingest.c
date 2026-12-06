@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdint.h>
 
-#include "optifine/ingest.h"
-#include "optifine/ir.h"
+#include "optifine/workload/ingest.h"
+#include "optifine/workload/ir.h"
 
 static void assert_int8_range(const IrOp *op) {
     const int8_t *data = (const int8_t *)op->data;

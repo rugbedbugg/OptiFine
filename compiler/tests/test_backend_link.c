@@ -9,22 +9,23 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "optifine/codegen/avr_instr.h"
-#include "optifine/codegen/avr_mir.h"
-#include "optifine/codegen/cost_category.h"
-#include "optifine/codegen/instr_buf.h"
-#include "optifine/codegen/registers.h"
-#include "optifine/cost_model.h"
-#include "optifine/emit.h"
-#include "optifine/invariant.h"
-#include "optifine/mir.h"
+#include "optifine/backend/avr_instr.h"
+#include "optifine/backend/avr_mir.h"
+#include "optifine/backend/cost_category.h"
+#include "optifine/backend/cost_model.h"
+#include "optifine/backend/emit.h"
+#include "optifine/backend/instr_buf.h"
+#include "optifine/backend/invariant.h"
+#include "optifine/backend/mir.h"
 
-#if defined(OPTIFINE_IR_H) || defined(OPTIFINE_IR_VERIFY_H) || defined(OPTIFINE_CODEGEN_CANDIDATES_H) ||   \
-    defined(OPTIFINE_CODEGEN_LOWER_H) || defined(OPTIFINE_CODEGEN_SRAM_LAYOUT_H) ||                        \
-    defined(OPTIFINE_CODEGEN_REUSE_ANALYSIS_H) || defined(OPTIFINE_CODEGEN_HIR_TO_MIR_H) ||                \
-    defined(OPTIFINE_CODEGEN_SELECT_H) || defined(OPTIFINE_CODEGEN_PROGRAM_H) ||                           \
-    defined(OPTIFINE_CODEGEN_PERIODIC_H) || defined(OPTIFINE_CODEGEN_DSP32_H) || defined(OPTIFINE_INGEST_H) || \
-    defined(OPTIFINE_DSP_BUILD_H)
+#if defined(OPTIFINE_WORKLOAD_IR_H) || defined(OPTIFINE_WORKLOAD_IR_VERIFY_H) ||                                \
+    defined(OPTIFINE_WORKLOAD_CANDIDATES_H) || defined(OPTIFINE_WORKLOAD_LOWER_H) ||                            \
+    defined(OPTIFINE_WORKLOAD_SRAM_LAYOUT_H) || defined(OPTIFINE_WORKLOAD_REUSE_ANALYSIS_H) ||                  \
+    defined(OPTIFINE_WORKLOAD_HIR_TO_MIR_H) || defined(OPTIFINE_WORKLOAD_SELECT_H) ||                           \
+    defined(OPTIFINE_WORKLOAD_PROGRAM_H) || defined(OPTIFINE_WORKLOAD_PERIODIC_H) ||                            \
+    defined(OPTIFINE_WORKLOAD_DSP32_H) || defined(OPTIFINE_WORKLOAD_INGEST_H) ||                                \
+    defined(OPTIFINE_WORKLOAD_DSP_BUILD_H) || defined(OPTIFINE_WORKLOAD_PB_READER_H) ||                         \
+    defined(OPTIFINE_WORKLOAD_REGISTERS_H)
 #error "a backend header includes a workload header"
 #endif
 

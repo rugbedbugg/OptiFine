@@ -1,9 +1,9 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "optifine/codegen/sram_layout.h"
-#include "optifine/dsp_build.h"
-#include "optifine/ir.h"
+#include "optifine/workload/sram_layout.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ir.h"
 
 static void test_elem_sizes(void) {
     assert(sram_layout_elem_size(DT_INT8) == 1);

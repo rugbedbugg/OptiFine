@@ -4,7 +4,7 @@
 #ifndef OPTIFINE_TEST_MIR_PROGRAMS_H
 #define OPTIFINE_TEST_MIR_PROGRAMS_H
 
-#include "optifine/mir.h"
+#include "optifine/backend/mir.h"
 
 /* i32 f(i32 a, i32 b) { return ((a + b) - 7) ^ (a & b | 0x0F0F); } */
 uint32_t mirp_arith32(MirModule *m);

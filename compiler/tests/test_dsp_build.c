@@ -2,8 +2,8 @@
 #include <math.h>
 #include <stdio.h>
 
-#include "optifine/dsp_build.h"
-#include "optifine/ir.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ir.h"
 
 /* M_PI is POSIX, not C11: absent under a strict -std=c11 and on MSVC
  * without _USE_MATH_DEFINES, both of which this project supports (see

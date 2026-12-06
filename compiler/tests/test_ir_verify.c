@@ -10,9 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/dsp_build.h"
-#include "optifine/ingest.h"
-#include "optifine/ir_verify.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/workload/ingest.h"
+#include "optifine/workload/ir_verify.h"
 
 static const char *g_model;
 

@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "avr_interp.h"
-#include "optifine/codegen/cost_category.h"
+#include "optifine/backend/cost_category.h"
 
 static AvrInstr mk1(const char *m, const char *o1) {
     AvrInstr i;

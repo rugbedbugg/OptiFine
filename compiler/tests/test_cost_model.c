@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "optifine/cost_model.h"
+#include "optifine/backend/cost_model.h"
 
 static const char *g_dir;
 

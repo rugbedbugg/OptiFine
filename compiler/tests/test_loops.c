@@ -12,10 +12,10 @@
 #include <string.h>
 #include <math.h>
 
-#include "optifine/codegen/cost_category.h"
-#include "optifine/codegen/instr_buf.h"
-#include "optifine/codegen/registers.h"
-#include "optifine/cost_model.h"
+#include "optifine/backend/cost_category.h"
+#include "optifine/backend/instr_buf.h"
+#include "optifine/workload/registers.h"
+#include "optifine/backend/cost_model.h"
 
 #include "avr_interp.h"
 

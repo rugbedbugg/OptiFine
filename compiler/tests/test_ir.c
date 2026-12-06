@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "optifine/codegen/select.h"
-#include "optifine/ir.h"
+#include "optifine/workload/select.h"
+#include "optifine/workload/ir.h"
 
 static void test_ir_graph_push(void) {
     IrGraph graph;

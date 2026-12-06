@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "optifine/mir.h"
+#include "optifine/backend/mir.h"
 
 typedef struct {
     const MirModule *module;

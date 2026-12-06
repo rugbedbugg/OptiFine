@@ -17,14 +17,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "optifine/codegen/instr_buf.h"
-#include "optifine/codegen/lower.h"
-#include "optifine/codegen/reuse_analysis.h"
-#include "optifine/codegen/sram_layout.h"
-#include "optifine/cost_model.h"
-#include "optifine/dsp_build.h"
-#include "optifine/emit.h"
-#include "optifine/ir.h"
+#include "optifine/backend/instr_buf.h"
+#include "optifine/workload/lower.h"
+#include "optifine/workload/reuse_analysis.h"
+#include "optifine/workload/sram_layout.h"
+#include "optifine/backend/cost_model.h"
+#include "optifine/workload/dsp_build.h"
+#include "optifine/backend/emit.h"
+#include "optifine/workload/ir.h"
 
 static CostModel g_cm;
 
